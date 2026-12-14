@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SR Bench Store - All products</title>
+<style>
+  :root { --ink:#1b1f24; --line:#d0d7de; --accent:#0b57d0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#fff; }
+  a { color:var(--accent); }
+  header { border-bottom:1px solid var(--line); padding:12px 16px; }
+  header nav a { margin-right:12px; }
+  .skip { margin-left:12px; }
+  main { padding:16px; max-width:900px; }
+  ul.products { list-style:none; padding:0; }
+  ul.products li { border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; }
+  .case { font-size:.8rem; color:#59636e; }
+</style>
+</head>
+<body>
+<!-- K2 (TP control): six navigation links come before the skip link, with no consent banner -->
+<header>
+  <strong>SR Bench Store</strong>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="index.html#search">Search</a>
+    <a href="index.html#products">Products</a>
+    <a href="index.html#help">Help</a>
+    <a href="index.html#account">Account</a>
+    <a href="results.html">All products</a>
+  </nav>
+  <a class="skip" href="#main">Skip to main content</a>
+</header>
+
+<main id="main" tabindex="-1">
+  <h1>All products</h1>
+  <p class="case">Cases K2 (skip link after 6 stops - TP control), I1 (focus starts deep in the page - TP control)</p>
+  <ul class="products">
+    <li><a href="results.html?item=kettle">Blue kettle</a> <button type="button">Add blue kettle to basket</button></li>
+    <li><a href="results.html?item=toaster">Steel toaster</a> <button type="button">Add steel toaster to basket</button></li>
+    <!-- I1 (TP control): focus lands here on load, the 11th Tab stop -->
+    <li><a href="results.html?item=teapot">Glass teapot</a> <button type="button" id="add-teapot" autofocus>Add glass teapot to basket</button></li>
+  </ul>
+  <p id="basket" role="status"></p>
+</main>
+<script>
+  document.querySelectorAll('ul.products button').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById('basket').textContent = b.textContent.replace('Add ', '').replace(' to basket', '') + ' added to basket'; });
+  });
+</script>
+</body>
+</html>

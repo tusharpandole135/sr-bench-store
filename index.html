@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SR Bench Store - Home</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#59636e; --line:#d0d7de; --bg:#ffffff; --soft:#f6f8fa; --accent:#0b57d0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  a { color:var(--accent); }
+  .skip { position:absolute; left:8px; top:-40px; background:#000; color:#fff; padding:6px 10px; }
+  .skip:focus { top:8px; }
+  /* Case C1: cookie banner first in the DOM, focus starts on it */
+  #cookie-consent { background:#102a43; color:#fff; padding:14px 16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  #cookie-consent p { margin:0 12px 0 0; flex:1 1 260px; }
+  #cookie-consent button { padding:6px 12px; }
+  header { border-bottom:1px solid var(--line); padding:12px 16px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header nav a { margin-right:12px; }
+  main { padding:16px; max-width:1100px; }
+  section { border:1px solid var(--line); border-radius:8px; padding:16px; margin:0 0 20px; }
+  h2 { margin-top:0; font-size:1.15rem; }
+  .case { font-size:.8rem; color:var(--muted); }
+  /* Case F1: two columns, tall filter column then results column */
+  .shop { display:flex; gap:24px; }
+  .filters { width:260px; flex:none; }
+  .filters label { display:block; margin:0 0 70px; }
+  .results { flex:1; }
+  .results article { border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:12px; }
+  /* Case F2: a row of cards */
+  .cards { display:flex; gap:16px; flex-wrap:wrap; }
+  .card { width:220px; border:1px solid var(--line); border-radius:6px; padding:10px; }
+  .card .spacer { height:160px; background:var(--soft); margin:8px 0; }
+  /* Case F3 (TP control): flex order puts the third button on top of the same column */
+  .reorder { display:flex; flex-direction:column; width:240px; }
+  .reorder button { margin-bottom:180px; }
+  .reorder .moved { order:-1; }
+  .menu { position:relative; display:inline-block; }
+  .menu ul { list-style:none; margin:4px 0 0; padding:6px; border:1px solid var(--line); background:#fff; position:absolute; min-width:180px; }
+  .menu ul[hidden] { display:none; }
+  .fake-btn { display:inline-block; padding:6px 12px; background:#e7eefc; border-radius:4px; cursor:pointer; }
+  footer { padding:16px; border-top:1px solid var(--line); }
+  @media (max-width:700px) { .shop { flex-direction:column; } .filters { width:auto; } }
+</style>
+</head>
+<body>
+
+<!-- C1 (FP fix): consent banner ahead of the skip link and holding focus on load -->
+<div id="cookie-consent" role="dialog" aria-label="Cookie consent">
+  <p>We use cookies to run this store. Choose which ones you accept.</p>
+  <button type="button" id="cookie-accept" autofocus>Accept all cookies</button>
+  <button type="button">Reject optional cookies</button>
+  <button type="button">Cookie settings</button>
+</div>
+
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <strong>SR Bench Store</strong>
+  <nav aria-label="Main">
+    <a href="#main">Home</a>
+    <a href="#search">Search</a>
+    <a href="#products">Products</a>
+    <a href="#help">Help</a>
+    <!-- N1 (NVDA 2026 wording): same-page links are read "same page link" -->
+    <a href="#account">Account</a>
+    <a href="results.html">All products</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- S1: search box, and a valued button input (D2) -->
+  <section id="search">
+    <h2>Search</h2>
+    <p class="case">Cases T1 (typing), D2 (submit input named by its value)</p>
+    <form onsubmit="event.preventDefault(); document.getElementById('search-status').textContent = 'Showing results for ' + document.getElementById('q').value;">
+      <label for="q">Search products</label>
+      <input id="q" type="text" autocomplete="off">
+      <input type="submit" value="Search">
+    </form>
+    <p id="search-status" role="status"></p>
+  </section>
+
+  <!-- F1 (FP fix): Tab goes from the bottom of the filter column up into the results column -->
+  <section id="products">
+    <h2>Products</h2>
+    <p class="case">Case F1: jump up into the next column</p>
+    <div class="shop">
+      <div class="filters" role="group" aria-label="Filters">
+        <label><input type="checkbox"> In stock</label>
+        <label><input type="checkbox"> On sale</label>
+        <label><input type="checkbox"> Free delivery</label>
+        <label><input type="checkbox"> Rated 4 and up</label>
+      </div>
+      <div class="results">
+        <article><h3>Blue kettle</h3><a href="results.html?item=kettle">View blue kettle</a></article>
+        <article><h3>Steel toaster</h3><a href="results.html?item=toaster">View steel toaster</a></article>
+        <article><h3>Glass teapot</h3><a href="results.html?item=teapot">View glass teapot</a></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- F2 (FP fix): last link of a card, then up to the first link of the next card -->
+  <section>
+    <h2>Featured</h2>
+    <p class="case">Case F2: row of cards; D1 nested control in a link (one target); D3 duplicate "Read more" (TP control)</p>
+    <div class="cards">
+      <div class="card">
+        <a href="results.html?item=mug">Ceramic mug</a>
+        <div class="spacer"></div>
+        <a href="results.html?item=mug#reviews">Read more</a>
+      </div>
+      <div class="card">
+        <a href="results.html?item=pan">Frying pan</a>
+        <div class="spacer"></div>
+        <a href="results.html?item=pan#reviews">Read more</a>
+      </div>
+      <div class="card">
+        <!-- D1 (FP fix): a button inside a link is one target, not a duplicate label -->
+        <a href="results.html?item=knife"><button type="button" tabindex="0">Chef knife</button></a>
+        <div class="spacer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- F3 (TP control): same column, CSS order puts the third button at the top -->
+  <section>
+    <h2>Delivery options</h2>
+    <p class="case">Case F3 (TP control): focus jumps up in the same column</p>
+    <div class="reorder">
+      <button type="button">Standard delivery</button>
+      <button type="button">Express delivery</button>
+      <button type="button" class="moved">Collect in store</button>
+    </div>
+  </section>
+
+  <!-- N2 (NVDA 2026 wording): list popup, icon glyph, grouping -->
+  <section id="account">
+    <h2>Account</h2>
+    <p class="case">Cases N2 (menu "opens list"), N3 (icon-font glyph), H1 (target hidden until its menu opens)</p>
+    <fieldset>
+      <legend>Preferences</legend>
+      <label><input type="radio" name="cur" checked> Pounds</label>
+      <label><input type="radio" name="cur"> Euros</label>
+    </fieldset>
+    <p><button type="button" id="cart-btn"><span aria-hidden="false">&#xE7BF;</span> Cart</button></p>
+    <div class="menu">
+      <button type="button" id="more-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="more-list">More options</button>
+      <ul id="more-list" role="listbox" aria-label="More options" hidden>
+        <li role="option" tabindex="-1" id="opt-export">Export order history</li>
+        <li role="option" tabindex="-1" id="opt-print">Print invoice</li>
+      </ul>
+    </div>
+    <p id="menu-status" role="status"></p>
+  </section>
+
+  <!-- R1 (FP fix): focus bounces back once, then Tab moves on -->
+  <section id="help">
+    <h2>Help</h2>
+    <p class="case">Cases R1 (focus comes straight back once), E1 (icon button with no name - TP control), U1 (mouse-only control - TP control), K1 (real trap - TP control)</p>
+    <p><button type="button" id="bounce">Chat with us</button> <button type="button">Call us</button></p>
+    <!-- E1 (TP control): no accessible name -->
+    <p><button type="button" class="icon-only"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg></button></p>
+    <!-- U1 (TP control): clickable div, not keyboard reachable -->
+    <p><span class="fake-btn" id="newsletter" onclick="document.getElementById('nl-status').textContent='Subscribed to newsletter';">Subscribe to newsletter</span></p>
+    <p id="nl-status" role="status"></p>
+    <!-- K1 (TP control): Tab cycles between these two forever -->
+    <div id="feedback-widget" aria-label="Feedback">
+      <button type="button" id="trap-a">Rate this page</button>
+      <button type="button" id="trap-b">Close feedback</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SR Bench Store test page.</p>
+</footer>
+
+<script>
+  // R1: the first Tab out of "Chat with us" is pulled back once, like a widget that grabs focus on blur.
+  (function () {
+    var bounced = false;
+    var bounce = document.getElementById('bounce');
+    bounce.addEventListener('blur', function () {
+      if (bounced) return;
+      bounced = true;
+      setTimeout(function () { bounce.focus(); }, 0);
+    });
+  })();
+
+  // K1: Tab and Shift+Tab never leave the feedback widget.
+  (function () {
+    var a = document.getElementById('trap-a');
+    var b = document.getElementById('trap-b');
+    function keep(e) {
+      if (e.key !== 'Tab') return;
+      e.preventDefault();
+      (document.activeElement === a ? b : a).focus();
+    }
+    a.addEventListener('keydown', keep);
+    b.addEventListener('keydown', keep);
+  })();
+
+  // Consent banner buttons close it.
+  document.querySelectorAll('#cookie-consent button').forEach(function (btn) {
+    btn.addEventListener('click', function () { document.getElementById('cookie-consent').remove(); });
+  });
+
+  // H1: listbox options are hidden until "More options" opens.
+  (function () {
+    var btn = document.getElementById('more-btn');
+    var list = document.getElementById('more-list');
+    var opts = list.querySelectorAll('[role=option]');
+    var at = 0;
+    function close() { list.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+    btn.addEventListener('click', function () {
+      list.hidden = false; btn.setAttribute('aria-expanded', 'true'); at = 0; opts[0].focus();
+    });
+    list.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { at = Math.min(at + 1, opts.length - 1); opts[at].focus(); e.preventDefault(); }
+      if (e.key === 'ArrowUp') { at = Math.max(at - 1, 0); opts[at].focus(); e.preventDefault(); }
+      if (e.key === 'Escape') { close(); }
+      if (e.key === 'Enter' || e.key === ' ') { e.target.click(); e.preventDefault(); }
+    });
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        document.getElementById('menu-status').textContent = 'Chose: ' + o.textContent;
+        close();
+      });
+    });
+  })();
+</script>
+</body>
+</html>
